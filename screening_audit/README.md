@@ -1,6 +1,6 @@
 # Screening audit
 
-These eight tables preserve the supplied records, including duplicate flags and original predictions. See the [count reconciliation](../README.md#screening-counts-and-duplicate-resolution) for the approved study-level treatment of #6611 and #390. The supplied tables retain the original provisional flag names and qualifications. The historical adjudication log is unavailable.
+These eight tables preserve the supplied records, including duplicate flags and original predictions. See the [count reconciliation](#screening-counts-and-duplicate-resolution) for the approved study-level treatment of #6611 and #390. The supplied tables retain the original provisional flag names and qualifications. The historical adjudication log is unavailable.
 
 Use stage-specific IDs. A shared ID number across stages does not establish a match. Of the 459 December PDF records, 246 citation links rely on a title prefix and nine remain unresolved, including three scored records. Review inferred links before reusing them. Blank predictions do not imply exclusion.
 
@@ -14,6 +14,23 @@ Use stage-specific IDs. A shared ID number across stages does not establish a ma
 - `fulltext_original_triage_results.csv`: recovered original algorithmic output of 1,556 infectious disease/modeling matches: 727 community passes, 538 supplemental-only passes and 291 exclusions. It excludes PDFs that failed the initial infectious disease/modeling criteria (the R script returns NULL for those); it is not the complete initial PDF inventory.
 - `fulltext_original_triage_subset.csv`: 727 community-keyword passes from the recovered original algorithm output. Every filename is present exactly in the 934-row index; this is a subset, not the complete original triage output.
 - `reconciliation_counts.csv`: aggregate observed and manuscript counts with qualifications.
+
+## Screening counts and duplicate resolution
+
+| Stage | Raw records | After applying the documented flags |
+| --- | --- | --- |
+| Title and abstract | 9,846 total, including 4,485 manually labeled and 5,361 Random Forest predictions (157 included, 5,204 excluded) | Five exact-title overlaps leave 5,356 predictions (156 included, 5,200 excluded) |
+| Original full text, August 2025 | 929 citations (74 manually included, 239 manually excluded, 616 unlabeled) | Reconstructed processing flags 13 normalized-title duplicates and one fuzzy match. Two gold-set relabelings leave 601 predictions (298 included, 303 excluded) |
+| December 2025 follow-up | 459 previously RF-excluded records. Triage found 217 community matches, 118 supplemental-only matches and 124 exclusions | Five normalized-title duplicates and one unscored community match leave 211 predictions (112 included, 99 excluded) |
+| Combined full-text predictions | 812 scored records (410 included, 402 excluded) | 811 study-level predictions (409 included, 402 excluded) after the approved consolidation |
+
+For study-level counts, the 2023 conference abstract (title and abstract ID #6611) is counted with the 2024 journal article (#390). Both predictions remain in the audit. Only #390 counts toward the reconciled total for this pair. This approved grouping does not establish which record was historically removed or imply final inclusion.
+
+The [reconciliation table](reconciliation_counts.csv) records unresolved differences from the manuscript.
+
+- The 2,186 manual inclusions, 156 RF inclusions after duplicate flags and 459 follow-up candidates yield 2,801 potential transfers versus 2,786 reported. No further duplicate decisions were inferred from titles or DOIs.
+- The 929 original citations plus 217 December passes yield 1,146 records versus 1,149 reported. The 934 original PDF index entries count filenames and cannot resolve this difference.
+- The original manual labels total 313. The manuscript also reports 65 included and 257 excluded, which sum to 322. The original decisions are preserved.
 
 ## Key fields
 
