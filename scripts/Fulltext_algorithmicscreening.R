@@ -14,7 +14,7 @@ library(future.apply)  # Parallel processing
 library(furrr)         # Parallel mapping with tidy output
 
 # Set the folder containing the PDFs
-pdf_folder <- "YOUR_FOLDER_DIRECTORY_HERE/All_PDF_Files"
+pdf_folder <- "fulltext_pdfs"
 pdf_files <- list.files(pdf_folder, pattern = "\\.pdf$", full.names = TRUE)
 
 # Setup parallel plan (adjust workers if memory permits)
@@ -65,7 +65,7 @@ process_pdf <- function(pdf) {
     }
     
     # Check if both ID and Modeling terms are present using the precompiled regex
-    if (!grepl(id_regex, pdf_text, ignore.case = TRUE) ||
+    if (!grepl(infectiousdisease_regex, pdf_text, ignore.case = TRUE) ||
         !grepl(modeling_regex, pdf_text, ignore.case = TRUE)) {
       return(NULL)
     }

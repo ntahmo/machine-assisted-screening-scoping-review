@@ -27,17 +27,22 @@ library(glmnet)      # Regularized regression (Ridge) used for logistic models
 library(stringr)     # Manipulate text
 library(stringdist)  # Jaro Winkler matching
 
+# Local inputs (not distributed with the repository)
+pdf_index_path <- "citation_pdf_index.csv"
+pdf_folder <- "fulltext_pdfs"
+cache_folder <- "cached_texts"
+
 #* Parallel Processing Setup
 plan(multisession, workers = 4)  # Enable parallel processing with 4 worker sessions
 
 
 # ---------------------- STEP 1. Load and label data -------------------------
-manually_included <- read_csv("manually_included") %>%
+manually_included <- read_csv("fulltext_citations/manually_included.csv") %>%
   mutate(Label = "Included") %>%
   mutate(across(everything(), as.character))
 
 
-manually_excluded <- read_csv("manually_excluded") %>%
+manually_excluded <- read_csv("fulltext_citations/manually_excluded.csv") %>%
   mutate(across(everything(), as.character)) %>%
   mutate(Label = "Excluded") %>%
   mutate(Clean_Reason = str_extract(Notes, "(?<=Exclusion reason:\\s)(.*?)(?=;)") %>% str_trim()) %>%
@@ -50,15 +55,15 @@ manually_excluded <- read_csv("manually_excluded") %>%
     TRUE ~ "Other"
   ))
 
-unlabeled_set <- read_csv("unlabeled_set") %>%
+unlabeled_set <- read_csv("fulltext_citations/unscreened_set.csv") %>%
   mutate(Label = "Unlabeled") %>%
   mutate(across(everything(), as.character))
 
-un.labeled_sets <- bind_rows(included, excluded, unlabeled) # combine all datasets, labeled and unlabeled
+un.labeled_sets <- bind_rows(manually_included, manually_excluded, unlabeled_set) # combine all datasets, labeled and unlabeled
 
 # ---------------------- STEP 2. Match citations to PDF Files --------------------------
 # 1. Read in the Covidence file containing all the citations + column containing the PDF location
-pdf_index <- read_csv("YOUR_COVIDENCE_FILE") %>%
+pdf_index <- read_csv(pdf_index_path) %>%
   mutate(
     PDF_File = File_clean,  # Rename for clarity
     # Extract author portion before the first " - YYYY - "
@@ -117,7 +122,7 @@ un.labeled_sets_cln$norm_title
 un.labeled_sets_cln2 <- un.labeled_sets_cln %>%
   left_join(pdf_index_cln %>% select(Title_Extracted, PDF_File),
             by = c("norm_title" = "Title_Extracted")) %>%
-  mutate(PDF_Path = file.path("YOUR_FOLDER_DIRECTORY_HERE/All_PDF_Files", PDF_File))
+  mutate(PDF_Path = file.path(pdf_folder, PDF_File))
 
 # Diagnostics
 cat("✅ Matching complete. Unmatched rows:", sum(is.na(un.labeled_sets_cln2$PDF_File)), "\n")
@@ -144,7 +149,7 @@ find_closest_match <- function(x, pdf_titles, pdf_files) {
 fuzzy_matched <- unmatched %>%
   mutate(
     PDF_File = map_chr(norm_title, ~ find_closest_match(.x, pdf_index_cln$Title_Extracted, pdf_index_cln$PDF_File)),
-    PDF_Path = ifelse(!is.na(PDF_File), file.path("YOUR_FOLDER_DIRECTORY_HERE/All_PDF_Files", PDF_File), NA_character_)
+    PDF_Path = ifelse(!is.na(PDF_File), file.path(pdf_folder, PDF_File), NA_character_)
   )
 
 # Check duplicate matches
@@ -173,7 +178,7 @@ fuzzy_matched <- fuzzy_matched %>%
 # Manually correct the path for the incorrect match
 fuzzy_matched <- fuzzy_matched %>%
   mutate(PDF_Path = case_when(
-    `Covidence #` == "#1120" ~ "YOUR_FOLDER_DIRECTORY_HERE/All_PDF_Files/Kolaye et al. - 2019 - Mathematical assessment of the role of environmental factors on the dynamical transmission of choler.pdf",
+    `Covidence #` == "#1120" ~ file.path(pdf_folder, "Kolaye et al. - 2019 - Mathematical assessment of the role of environmental factors on the dynamical transmission of choler.pdf"),
     TRUE ~ PDF_Path
   ))
 
@@ -206,8 +211,8 @@ if (missing_files > 0) {
 # Manually correct the path for the missing file matches
 un.labeled_sets_cln2 <- un.labeled_sets_cln2 %>%
   mutate(PDF_Path = case_when(
-    `Covidence #` == "#324" ~ "YOUR_FOLDER_DIRECTORY_HERE/All_PDF_Files/Madubueze et al. - 2023 - A deterministic mathematical model for optimal control of diphtheria disease with booster vaccination.pdf.pdf",
-    `Covidence #` == "#355" ~ "YOUR_FOLDER_DIRECTORY_HERE/All_PDF_Files/All PDFs/Broekaert et al. - 2024 - A comparative cost assessment of coalescing epidemic control strategies in heterogeneous social-contact networks.pdf.pdf",
+    `Covidence #` == "#324" ~ file.path(pdf_folder, "Madubueze et al. - 2023 - A deterministic mathematical model for optimal control of diphtheria disease with booster vaccination.pdf.pdf"),
+    `Covidence #` == "#355" ~ file.path(pdf_folder, "All PDFs", "Broekaert et al. - 2024 - A comparative cost assessment of coalescing epidemic control strategies in heterogeneous social-contact networks.pdf.pdf"),
     TRUE ~ PDF_Path))
 
 
@@ -232,9 +237,7 @@ un.labeled_sets_cln2 <- un.labeled_sets_cln2 %>%
 plan(multisession, workers = parallel::detectCores() - 1)
 
 # Cache folder setup
-cache_folder <- "YOUR_FOLDER_DIRECTORY_HERE/cached_texts"
-
-#if (!dir.exists(cache_folder)) dir.create(cache_folder)
+if (!dir.exists(cache_folder)) dir.create(cache_folder, recursive = TRUE)
 
 # Logging list
 log_list <- list()
@@ -291,8 +294,7 @@ extract_via_pdf_data <- function(path) {
 }
 
 # 2. Smart extractor
-extract_pdf_text_smart <- function(path,
-                                   cache_folder = "YOUR_FOLDER_DIRECTORY_HERE/cached_texts") {
+extract_pdf_text_smart <- function(path, cache_folder) {
   # compute cache filename
   file_hash  <- digest(path, algo = "sha256")
   cache_file <- file.path(cache_folder, paste0(file_hash, ".txt"))
@@ -332,8 +334,6 @@ extract_pdf_text_smart <- function(path,
 
 
 # 3. Compute cache filenames and read only existing ones
-cache_folder <- "YOUR_FOLDER_DIRECTORY_HERE/cached_texts"
-
 text_tbl <- un.labeled_sets_cln2 %>%
   transmute(
     id         = `Covidence #`,
@@ -512,7 +512,7 @@ modeling_tbl <- modeling_tbl %>%
   select(id, Title, Label, Full_Text = body, ku_signal, ku_score)
 
 # ---------------------- STEP 7. Relabel pre-found papers (used in validating search strategy) -----------
-fp_gold <- "YOUR_FOLDER_DIRECTORY_HERE/Pre-foundPapers.csv"
+fp_gold <- "fulltext_citations/prefound_papers.csv"
 if (file.exists(fp_gold)) {
   gold_set <- readr::read_csv(fp_gold, show_col_types = FALSE) %>%
     transmute(Title = File %>% stringr::str_remove("\\.pdf$") %>%
@@ -775,7 +775,7 @@ ul_out <- tibble(
 ) %>% arrange(desc(.pred_Included))  # prioritize highest probabilities first
 
 # Export
-readr::write_csv(ul_out, "unlabeled_set_predictions.csv")
-cat("\nWrote predictions for unlabeled to 'unlabeled_predictions.csv' (sorted by probability desc).\n")
+readr::write_csv(ul_out, "fulltext_predictions.csv")
+cat("\nWrote predictions for unlabeled to 'fulltext_predictions.csv' (sorted by probability desc).\n")
 
 

@@ -1,0 +1,17 @@
+# Local research inputs
+fulltext_pdfs/
+citation_pdf_index.csv
+cached_texts/
+
+# Credentials
+.env
+.Renviron
+
+# Local R files
+.Rhistory
+.RData
+.Rproj.user/
+
+# Generated model objects
+*.rds
+*.RDS

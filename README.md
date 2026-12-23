@@ -38,9 +38,11 @@ The workflow was developed and evaluated within a scoping review of knowledge us
 
 ### Reproducibility
 
-The repository contains the analytical scripts used in the published study. Required R packages are specified within each script.
+Run the scripts from the repository root. Each script lists the R packages it requires. For translation during title and abstract screening, set the `DEEPL_KEY` environment variable to your DeepL API key.
 
-Full-text screening requires authorized access to the relevant PDF documents and a citation-to-PDF index. Local file paths and external API configurations must be adapted to the user's computational environment.
+Full-text screening requires authorized access to the articles. Place the PDFs in `fulltext_pdfs/` at the repository root.
+
+For full-text regression, copy [`citation_pdf_index_template.csv`](citation_pdf_index_template.csv) to `citation_pdf_index.csv` in the repository root. Replace the fictional examples with one row per PDF. In `File_clean`, enter the exact filename in the format `Authors - YYYY - Title.pdf`. The script matches citations by title and creates `cached_texts/` locally to store extracted text.
 
 The workflow can be adapted to other evidence synthesis projects, subject to context-specific model development and validation.
 

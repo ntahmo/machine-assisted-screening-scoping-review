@@ -18,9 +18,9 @@ library(pROC)         # For displaying ROC plots
 
 
 #------ STEP 1. Load datasets --------
-manually_included <- read.csv("manually_included.csv", stringsAsFactors = FALSE)
-manually_excluded <- read.csv("manually_excluded.csv", stringsAsFactors = FALSE)
-unlabeled_set <- read.csv("non_screened.csv", stringsAsFactors = FALSE) # Papers yet to be screened
+manually_included <- read.csv("title&abstract_citations/manually_included.csv", stringsAsFactors = FALSE)
+manually_excluded <- read.csv("title&abstract_citations/manually_excluded.csv", stringsAsFactors = FALSE)
+unlabeled_set <- read.csv("title&abstract_citations/unlabeled_set.csv", stringsAsFactors = FALSE) # Papers yet to be screened
 nrow(unlabeled_set)
 
 #------ STEP 2. Preprocess the data for modeling  --------
@@ -61,7 +61,7 @@ unlabeled_non_en <- unlabeled_set %>% filter(needs_translation)
 
 ##* Translate non-English citations
 # Authenticate (store your DeepL API key as an env variable for safety)
-DEEPL_KEY <- "YOUR_DEEPL_KEY_HERE"  # 
+DEEPL_KEY <- Sys.getenv("DEEPL_KEY")
 
 ## Translate the non-EN in UNLABELED
 idx_unlab <- which(unlabeled_non_en$needs_translation)
@@ -177,7 +177,7 @@ print(rf_fit$results)
 print(rf_fit$bestTune)
 
 # Read model
-rf_fit <- readRDS("rf_fit_model_unigrams & bigrams.rds")
+rf_fit <- readRDS("rf_fit_model.rds")
 
 #------ STEP 4. Evaluate model performance on untouched test set -------
 pred_te <- predict(rf_fit, x_test)
@@ -261,4 +261,4 @@ unlabeled_set$predicted_label <- predict(rf_fit, x_unlab)
 unique(unlabeled_set$predicted_label)
 
 # Export model predictions
-write.csv(unlabeled_set, "unlabeled_set_predictions.csv", row.names = FALSE)
+write.csv(unlabeled_set, "title_abstract_predictions.csv", row.names = FALSE)
