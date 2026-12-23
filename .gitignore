@@ -15,3 +15,8 @@ cached_texts/
 # Generated model objects
 *.rds
 *.RDS
+
+# Selected fitted model artifacts
+!/rf_fit_model.rds
+!/reglr_glmnet_model.rds
+!/fulltext_preprocessing.rds

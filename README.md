@@ -46,6 +46,28 @@ For full-text regression, copy [`citation_pdf_index_template.csv`](citation_pdf_
 
 The workflow can be adapted to other evidence synthesis projects, subject to context-specific model development and validation.
 
+### Fitted model artifacts
+
+The fitted models and preprocessing components are provided to support future application of the machine learning screening workflow.
+
+| File                         | Description                                                                                                           |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `rf_fit_model.rds`           | Fitted Random Forest model for title and abstract screening                                                           |
+| `reglr_glmnet_model.rds`     | Fitted ridge logistic regression model for full-text screening                                                        |
+| `fulltext_preprocessing.rds` | Training vocabulary, fitted TF-IDF transformer, feature names, regularization parameter, and classification threshold |
+
+The full-text preprocessing components preserve the fitted text representation and expected model feature structure. Tokenization and contextual feature engineering are implemented in the analytical scripts.
+
+The fitted objects can be loaded in R using:
+
+```r
+rf_fit <- readRDS("rf_fit_model.rds")
+final_glmnet <- readRDS("reglr_glmnet_model.rds")
+preprocessing <- readRDS("fulltext_preprocessing.rds")
+```
+
+Application to new documents requires consistent preprocessing, feature construction, and feature ordering. Performance should be evaluated within the intended application context.
+
 ### Publication
 
 Human-in-the-loop machine learning with community engagement reduces title, abstract, and full-text screening workload in knowledge synthesis.

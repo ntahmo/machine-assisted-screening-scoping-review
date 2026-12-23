@@ -671,6 +671,19 @@ p_test <- as.numeric(predict(final_glmnet, newx = X_test, type = "response"))
 # Set your own threshold here (manually adjust as you like)
 tau_user <- 0.466
 
+# Save fitted preprocessing components for future model application
+saveRDS(
+  list(
+    vocab = vocab,
+    tfidf = tfidf,
+    text_features = colnames(X_train_tf),
+    model_features = colnames(X_train),
+    lambda = lambda_star,
+    threshold = tau_user
+  ),
+  file = "fulltext_preprocessing.rds"
+)
+
 test_eval <- tibble(
   id    = test_data$id,
   Label = factor(ifelse(y_test == 1L, "Included","Excluded"),
