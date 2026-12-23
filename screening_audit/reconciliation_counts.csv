@@ -1,0 +1,34 @@
+stage,metric,observed_count,manuscript_count,qualification
+Title/abstract,Raw export,9846,9846.0,Verified
+Title/abstract,Manually labeled,4485,4485.0,Verified
+Title/abstract,Unlabeled after exact-title deduplication,5356,5356.0,Verified
+Title/abstract,RF-predicted excluded citations selected for December follow-up,459,,Verified subset only
+Full text,Original manual included,74,65.0,Raw original export; manuscript class count differs
+Full text,Original manual excluded,239,257.0,Raw original export; manuscript class count differs
+Full text,Original manually screened total,313,313.0,Verified
+Full text,Original raw cohort,929,,Verified
+Full text,December community-keyword passes,217,,Verified
+Full text,Raw pass cohorts combined,1146,1149.0,Unresolved difference of three
+Full text,Original predictions included,298,,Verified
+Full text,Original predictions excluded,303,,Verified
+Full text,December predictions included,112,,Verified
+Full text,December predictions excluded,99,,Verified
+Full text,Combined prediction records,812,811.0,One extra predicted inclusion
+Full text,Combined predicted included records,410,409.0,One extra predicted inclusion
+Full text,Combined predicted excluded records,402,402.0,Verified
+Full text,Provisionally counted prediction records,811,811.0,Assumes conference abstract and journal article represent one study
+Full text,Provisionally counted predicted inclusions,409,409.0,Same assumption
+Full text,Recovered original algorithmic pass subset,727,,Exact filename subset of original PDF index; not complete triage
+Full text,Original PDF index,934,,PDF filenames rather than citation records; 207 beyond recovered subset
+Full text,Original PDF index plus December community-keyword passes,1151,1149.0,Filename denominator; not directly comparable to citation count
+Full text,Recovered original triage infectious disease/modeling matches,1556,,All-results file; initial keyword failures not exported
+Full text,Recovered original triage supplemental only,538,,"Original recovered run, not necessarily manuscript denominator"
+Full text,Recovered original triage excluded after initial match,291,,Does not include initial keyword failures
+Full text,Original index entries absent from recovered all-results file,207,,No exact or normalized title match
+Title/abstract,Original RF output included (raw),157,,Contains one exact-title duplicate
+Title/abstract,Original RF output excluded (raw),5204,,Contains four exact-title duplicates
+Title/abstract,RF predicted included after exact-title dedup flags,156,,Source output preserved
+Title/abstract,RF predicted excluded after exact-title dedup flags,5200,,Before December recovery selection
+Title/abstract,Gross RF inclusion + December recovery candidates,615,600.0,Further duplicate/transfer resolution suspected; exact records unavailable
+Title/abstract,Remaining unlabeled records not in recovered advancement lists,4741,4756.0,Not equivalent to verified final exclusion decisions; 15 candidate difference
+Title/abstract,Gross candidates for full-text review including manual inclusions,2801,2786.0,Further duplicate/transfer resolution suspected

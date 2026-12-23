@@ -18,9 +18,9 @@ library(pROC)         # For displaying ROC plots
 
 
 #------ STEP 1. Load datasets --------
-manually_included <- read.csv("title&abstract_citations/manually_included.csv", stringsAsFactors = FALSE)
-manually_excluded <- read.csv("title&abstract_citations/manually_excluded.csv", stringsAsFactors = FALSE)
-unlabeled_set <- read.csv("title&abstract_citations/unlabeled_set.csv", stringsAsFactors = FALSE) # Papers yet to be screened
+manually_included <- read.csv("local_inputs/title&abstract_citations/manually_included.csv", stringsAsFactors = FALSE)
+manually_excluded <- read.csv("local_inputs/title&abstract_citations/manually_excluded.csv", stringsAsFactors = FALSE)
+unlabeled_set <- read.csv("local_inputs/title&abstract_citations/unlabeled_set.csv", stringsAsFactors = FALSE) # Papers yet to be screened
 nrow(unlabeled_set)
 
 #------ STEP 2. Preprocess the data for modeling  --------

@@ -37,12 +37,12 @@ plan(multisession, workers = 4)  # Enable parallel processing with 4 worker sess
 
 
 # ---------------------- STEP 1. Load and label data -------------------------
-manually_included <- read_csv("fulltext_citations/manually_included.csv") %>%
+manually_included <- read_csv("local_inputs/fulltext_citations/manually_included.csv") %>%
   mutate(Label = "Included") %>%
   mutate(across(everything(), as.character))
 
 
-manually_excluded <- read_csv("fulltext_citations/manually_excluded.csv") %>%
+manually_excluded <- read_csv("local_inputs/fulltext_citations/manually_excluded.csv") %>%
   mutate(across(everything(), as.character)) %>%
   mutate(Label = "Excluded") %>%
   mutate(Clean_Reason = str_extract(Notes, "(?<=Exclusion reason:\\s)(.*?)(?=;)") %>% str_trim()) %>%
@@ -55,7 +55,7 @@ manually_excluded <- read_csv("fulltext_citations/manually_excluded.csv") %>%
     TRUE ~ "Other"
   ))
 
-unlabeled_set <- read_csv("fulltext_citations/unscreened_set.csv") %>%
+unlabeled_set <- read_csv("local_inputs/fulltext_citations/unscreened_set.csv") %>%
   mutate(Label = "Unlabeled") %>%
   mutate(across(everything(), as.character))
 
@@ -226,9 +226,9 @@ cat("✅ File existence check complete. Missing files:", missing_files, "\n")
 write.csv(un.labeled_sets_cln2, "Unlabeled & labeled citations w'out text extracted.csv", row.names = FALSE)
 
 # ---------------------- STEP 3. Detect Language -----------------------------
-un.labeled_sets_cln2 <- un.labeled_sets_cln2 %>%
-  mutate(Language = detect_language(Full_Text)) %>%
-  filter(Language == "en")
+# un.labeled_sets_cln2 <- un.labeled_sets_cln2 %>%
+#   mutate(Language = detect_language(Full_Text)) %>%
+#   filter(Language == "en")
 
 
 # ---------------------- STEP 4. Build Full_Text from cache ------------------

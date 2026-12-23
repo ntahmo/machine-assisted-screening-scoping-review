@@ -1,0 +1,33 @@
+# Screening audit
+
+These eight tables preserve the supplied records, including duplicate flags and original predictions. See the [count reconciliation](../README.md#screening-counts-and-duplicate-resolution) for the approved study-level treatment of #6611 and #390. The supplied tables retain the original provisional flag names and qualifications. The historical adjudication log is unavailable.
+
+Use stage-specific IDs. A shared ID number across stages does not establish a match. Of the 459 December PDF records, 246 citation links rely on a title prefix and nine remain unresolved, including three scored records. Review inferred links before reusing them. Blank predictions do not imply exclusion.
+
+## Files
+
+- `title_abstract_citations.csv`: 9,846 original records (2,186 manually included, 2,299 manually excluded, 5,361 unlabeled); five exact title duplicates in the unlabeled set are flagged, not deleted. All 459 December follow-up citations have exact title and identifier matches to the original unlabeled set. The complete recovered Random Forest output contains 5,361 exact ID-and-title matches (5,204 excluded, 157 included), including five exact-title duplicates (four predicted excluded, one predicted included). The source predictions are retained for every record; applying the original code’s duplicate rule leaves 5,356 records (5,200 excluded and 156 included). All 459 follow-up records were originally predicted excluded. A candidate flag marks 615 model/recovery records (156 + 459), plus 2,186 manually included records. It is not the historical final PDF transfer list. Potential duplicate title and DOI flags are review aids only, not automatic exclusion decisions.
+- `fulltext_citations.csv`: 1,146 raw records from the original full-text development cohort (929) and the later community-keyword triage passes (217). Original and follow-up predictions are attached using the original Covidence ID and exact PDF filename, respectively. Contains 601 original and 211 December predictions. Source review IDs are stage-specific; identical-looking IDs across stages are not a crosswalk.
+- `fulltext_followup_triage.csv`: all 459 PDFs checked in December, including 217 community-keyword passes, 118 supplemental-only passes and 124 exclusions (35 failed infectious disease/modeling matching). This is a supporting stage-level audit, not 459 additional model predictions. Use its source row IDs to join to the December rows in fulltext_citations.csv.
+- `fulltext_contextual_gold_set.csv`: nine original contextual ML gold records. The ten-paper gold set described in the manuscript as validating the algorithmic triage has not been independently recovered.
+- `fulltext_original_pdf_index.csv`: 934 source PDF index rows for title-to-filename matching; index row counts are not equivalent to model record counts.
+- `fulltext_original_triage_results.csv`: recovered original algorithmic output of 1,556 infectious disease/modeling matches: 727 community passes, 538 supplemental-only passes and 291 exclusions. It excludes PDFs that failed the initial infectious disease/modeling criteria (the R script returns NULL for those); it is not the complete initial PDF inventory.
+- `fulltext_original_triage_subset.csv`: 727 community-keyword passes from the recovered original algorithm output. Every filename is present exactly in the 934-row index; this is a subset, not the complete original triage output.
+- `reconciliation_counts.csv`: aggregate observed and manuscript counts with qualifications.
+
+## Key fields
+
+- `source_row_id`: stage-prefixed local identifier used to avoid collisions.
+- `manual_label`: original decision or unlabeled status, not the model result.
+- `rf_prediction`: observed raw RF output for all 5,361 unscreened records, including the five flagged exact-title duplicates. Blank for manually screened records.
+- `potential_fulltext_candidate_before_further_dedup`: gross candidate flag using manual inclusion, RF inclusion after the original duplicate rule, or December review selection; does not represent the final historical transfer.
+- `screening_route`: observed manual or classifier status and December review selection.
+- `potential_duplicate_title_within_rf_candidates`, `potential_duplicate_doi_within_rf_candidates`: review flags within the 615 gross RF/follow-up candidates; not historical duplicate decisions.
+- `model_label`: original or reconstructed gold-set-adjusted label for full-text model development, not final review status.
+- `model_input_status`: the record's inclusion, deduplication or prediction status. Original fuzzy deduplication and gold relabeling were reconstructed from code and inputs; no model rerun.
+- `ml_prediction`, `probability_included`, `threshold`, `lambda`: observed prediction output fields. Missing values indicate not available/not applicable. The December output does not contain lambda.
+- `prediction_norm_title`: normalized title as stored in the prediction output, not a substitute for the citation title.
+- `title_match_method`: how December filename records were linked to citation titles. Original records retain original titles; unresolved records use a filename-derived title.
+- `provisional_prediction_count_eligible`: TRUE for scored records, except the provisional earlier-report duplicate. This flag is for aggregate reconciliation only.
+- `reconciliation_group`, `reconciliation_note`: candidate study-level grouping and evidence.
+- `algorithmic_triage`: December rule-based output; original values identify membership in the development cohort rather than the complete original algorithm output.

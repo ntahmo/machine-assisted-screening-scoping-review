@@ -1,7 +1,13 @@
 # Local research inputs
+/local_inputs/
 fulltext_pdfs/
 citation_pdf_index.csv
 cached_texts/
+
+# Generated exports that can contain original citation data
+/title_abstract_predictions.csv
+/fulltext_predictions.csv
+/Unlabeled & labeled citations w'out text extracted.csv
 
 # Credentials
 .env
