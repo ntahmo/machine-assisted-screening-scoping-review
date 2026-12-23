@@ -47,7 +47,7 @@ public datasets.
 The [screening audit](screening_audit/README.md) provides detailed
 documentation of the original screening workflow, subsequent screening
 rounds, duplicate resolution and reconciliation with the published
-manuscript, including remaining discrepancies.
+manuscript.
 
 ### Reproducibility
 
